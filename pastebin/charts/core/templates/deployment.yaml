@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "core.fullname" . }}
+  labels:
+    {{- include "core.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "core.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "core.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "core.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: {{ .Values.waitForDB.name }}
+          image: {{ .Values.waitForDB.image | default "postgres:16-alpine" | quote }}
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for Postgres at $POSTGRES_HOST:$DB_PORT..."
+              tries=0
+              until pg_isready -h "$POSTGRES_HOST" -p "$DB_PORT" -t 2; do
+                tries=$((tries + 1))
+                if [ "$tries" -ge 60 ]; then
+                  echo "Postgres not ready after 60 attempts, giving up"
+                  exit 1
+                fi
+                sleep 2
+              done
+              echo "Postgres is accepting connections"
+          env:
+            {{ include "core.databaseEnv" . | nindent 12 }}
+            - name: DB_PORT
+              value: {{ dig "service" "ports" "postgresql" 5432 .Values.global.postgresql | quote }}
+      containers:
+        - name: {{ .Chart.Name }}
+          env:
+            {{ include "core.databaseEnv" . | nindent 12 }}
+            - name: POSTGRES_PASSWORD_FILE
+              value: {{ .Values.database.postgresql.filePaths.secret | quote }}
+            - name: AWS_PROFILE
+              value: {{ .Values.aws.profile | quote }}
+            - name: AWS_CONFIG_FILE
+              value: {{ .Values.aws.filePaths.config | quote }}
+            - name: AWS_SHARED_CREDENTIALS_FILE
+              value: {{ .Values.aws.filePaths.secret | quote }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.app.containerPort }}
+              protocol: TCP
+          {{- with .Values.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.volumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.volumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

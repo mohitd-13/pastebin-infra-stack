@@ -1,0 +1,36 @@
+# Packaged Helm charts
+*.tgz
+*.tgz.prov
+
+# Downloaded subchart dependencies
+**/charts/*.tgz
+# Uncomment the line below if you fetch subcharts dynamically via `helm dependency update`
+# helm chart dependencies cache
+.helm_ls_cache/
+# **/charts/*
+
+# Local value overrides and rendered outputs
+values.local.yaml
+values.local.yml
+*-local.yaml
+*-override.yaml
+rendered/
+output/
+
+# Secrets & unencrypted sensitive files (if using helm-secrets / SOPS)
+*.dec.yaml
+*.dec.yml
+*.secrets.yaml
+secrets.yml
+*.configs.yaml
+configs.yml
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+todo.txt

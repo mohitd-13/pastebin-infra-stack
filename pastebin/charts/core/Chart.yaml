@@ -1,0 +1,8 @@
+# Deploying microservice application with frontend, backend and database component using
+# Umbrella charts method which combine multiple charts into a single deployable unit
+apiVersion: v2
+name: core
+description: Backend with database compenent of pastebin application.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
