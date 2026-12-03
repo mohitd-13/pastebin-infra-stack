@@ -61,17 +61,24 @@ Create the name of the service account to use
 {{- end }}
 {{- end }}
 
-{{- /* Name of the database host for backend */ -}}
+{{/*
+Name of the database host for backend
+*/}}
 {{- define "core.databaseHost" -}}
-{{- .Values.database.postgresql.host | default "pastebin-postgresql" -}}
+{{- required "database.postgresql.host must be set (must match the postgresql fullnameOverride)" .Values.database.postgresql.host }}
 {{- end }}
 
-{{- /* Common environment variable for both main and init container */ -}}
+{{/*
+Common environment variable used in both main and init container
+*/}}
 {{- define "core.databaseEnv" -}}
+{{- $pg := .Values.global.postgresql | default dict -}}
 - name: POSTGRES_USER
-  value: {{ .Values.global.postgresql.auth.username | quote }}
+  value: {{ required "global.postgresql.auth.username must be set" (dig "auth" "username" "" $pg) | quote }}
 - name: POSTGRES_DB
-  value: {{ .Values.global.postgresql.auth.database | quote }}
+  value: {{ required "global.postgresql.auth.database must be set" (dig "auth" "database" "" $pg) | quote }}
 - name: POSTGRES_HOST
   value: {{ include "core.databaseHost" . | quote }}
+- name: POSTGRES_PORT
+  value: {{ dig "service" "ports" "postgresql" 5432 $pg | quote }}
 {{- end }}

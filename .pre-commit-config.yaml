@@ -1,0 +1,28 @@
+repos:
+  # 1. General file & YAML hygiene (excluding Go template files)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+        # Standard YAML parsers choke on Go templating ({{ ... }})
+        exclude: 'templates/.*\.ya?ml$'
+
+  # # 2. Helm Chart Linting
+  # - repo: https://github.com/gruntwork-io/pre-commit
+  #   rev: v0.1.27
+  #   hooks:
+  #     - id: helmlint
+  #       args: ['--strict']
+  # 3. Prevent secrets from leaking into your public repository
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: v2.0.0-rc.16
+    hooks:
+      - id: betterleaks-system
+        name: Detect hardcoded secrets
+        description: Detect hardcoded secrets using Betterleaks
+        entry: bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact'
+        language: system
+        pass_filenames: false

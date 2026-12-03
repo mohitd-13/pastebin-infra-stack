@@ -5,4 +5,3 @@ name: core
 description: Backend with database compenent of pastebin application.
 type: application
 version: 0.1.0
-appVersion: "0.1.0"

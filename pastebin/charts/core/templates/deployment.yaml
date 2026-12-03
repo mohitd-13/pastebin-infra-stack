@@ -34,14 +34,14 @@ spec:
       {{- end }}
       initContainers:
         - name: {{ .Values.waitForDB.name }}
-          image: {{ .Values.waitForDB.image | default "postgres:16-alpine" | quote }}
+          image: {{ .Values.waitForDB.image | quote }}
           command:
             - sh
             - -c
             - |
-              echo "Waiting for Postgres at $POSTGRES_HOST:$DB_PORT..."
+              echo "Waiting for Postgres at $POSTGRES_HOST:$POSTGRES_PORT..."
               tries=0
-              until pg_isready -h "$POSTGRES_HOST" -p "$DB_PORT" -t 2; do
+              until pg_isready -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -t 2; do
                 tries=$((tries + 1))
                 if [ "$tries" -ge 60 ]; then
                   echo "Postgres not ready after 60 attempts, giving up"
@@ -51,13 +51,11 @@ spec:
               done
               echo "Postgres is accepting connections"
           env:
-            {{ include "core.databaseEnv" . | nindent 12 }}
-            - name: DB_PORT
-              value: {{ dig "service" "ports" "postgresql" 5432 .Values.global.postgresql | quote }}
+            {{- include "core.databaseEnv" . | nindent 12 }}
       containers:
         - name: {{ .Chart.Name }}
           env:
-            {{ include "core.databaseEnv" . | nindent 12 }}
+            {{- include "core.databaseEnv" . | nindent 12 }}
             - name: POSTGRES_PASSWORD_FILE
               value: {{ .Values.database.postgresql.filePaths.secret | quote }}
             - name: AWS_PROFILE
@@ -70,7 +68,7 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.image.repository }}:{{ required "image.tag must be set" .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
