@@ -1,6 +1,6 @@
 {{- if .Values.httpRoute.enabled -}}
 {{- $fullName := include "pastebin.fullname" . -}}
-{{- $svcPort := .Values.service.port -}}
+{{- $svcPort := .Values.frontend.service.port -}}
 {{- $svcName := include "pastebin.frontendServiceName" $ -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -14,13 +14,9 @@ metadata:
   {{- end }}
 spec:
   parentRefs:
-    {{- with .Values.httpRoute.parentRefs }}
-      {{- toYaml . | nindent 4 }}
-    {{- end }}
-  {{- with .Values.httpRoute.hostnames }}
+    {{- include "pastebin.gatewayParentRef" . | nindent 4 }}
   hostnames:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
+    - {{ include "pastebin.hostname" . }}
   rules:
     {{- range .Values.httpRoute.rules }}
     {{- with .matches }}

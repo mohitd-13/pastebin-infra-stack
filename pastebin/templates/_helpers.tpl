@@ -61,6 +61,46 @@ Create the name of the service account to use
 {{- end }}
 {{- end }}
 
+{{- define "pastebin.certificateName" -}}
+{{- if .Values.certificate.enabled }}
+{{- default (include "pastebin.fullname" .) .Values.certificate.name }}
+{{- end }}
+{{- end }}
+
+{{- define "pastebin.gatewayName" -}}
+{{- if .Values.gateway.enabled }}
+{{- default (include "pastebin.fullname" .) .Values.gateway.name }}
+{{- end }}
+{{- end }}
+
+{{- define "pastebin.gatewayAnnotations" -}}
+cert-manager.io/cluster-issuer: {{ include "pastebin.certificateName" . }}
+{{- end }}
+
+{{- define "pastebin.gatewayParentRef" -}}
+- name: {{ include "pastebin.gatewayName" . }}
+  sectionName: https
+{{- end }}
+
+{{- define "pastebin.hostname" -}}
+{{- required ".Values.hostname must be set" .Values.hostname }}
+{{- end }}
+
+{{- define "pastebin.gatewayHttpsListener" -}}
+- name: https
+  port: 443
+  protocol: HTTPS
+  hostname: {{ include "pastebin.hostname" . }}
+  tls:
+    mode: Terminate
+    certificateRefs:
+      - kind: Secret
+        name: pastebin-local-tls
+  allowedRoutes:
+    namespaces:
+      from: Same
+{{- end }}
+
 {{/*
 Create the name of the service name for pastebin ingress to use
 */}}

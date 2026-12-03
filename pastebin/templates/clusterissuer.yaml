@@ -1,3 +1,4 @@
+{{- if .Values.certificate.enabled }}
 # 1. A bootstrap issuer that signs itself
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
@@ -10,12 +11,12 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: local-ca
+  name: {{ include "pastebin.certificateName" . }}
   namespace: cert-manager
 spec:
   isCA: true
-  commonName: local-ca
-  secretName: local-ca-secret
+  commonName: {{ include "pastebin.certificateName" . }}
+  secretName: {{ include "pastebin.certificateName" . }}-secret
   privateKey:
     algorithm: ECDSA
     size: 256
@@ -27,7 +28,8 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
-  name: local-ca
+  name: {{ include "pastebin.certificateName" . }}
 spec:
   ca:
-    secretName: local-ca-secret
+    secretName: {{ include "pastebin.certificateName" . }}-secret
+{{- end }}

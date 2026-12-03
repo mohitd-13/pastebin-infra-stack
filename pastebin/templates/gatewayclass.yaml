@@ -5,7 +5,7 @@ metadata:
   name: {{ .Values.gatewayClass.name }}
   labels:
     {{- include "pastebin.labels" . | nindent 4 }}
-  {{- with .Values.gateway.annotations }}
+  {{- with .Values.gatewayClass.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}

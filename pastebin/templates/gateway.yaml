@@ -2,17 +2,16 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: {{ .Values.gateway.name }}
+  name: {{ include "pastebin.gatewayName" . }}
   labels:
     {{- include "pastebin.labels" . | nindent 4 }}
-  {{- with .Values.gateway.annotations }}
   annotations:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
+    {{- include "pastebin.gatewayAnnotations" . | nindent 4 }}
 spec:
   gatewayClassName: {{ .Values.gatewayClass.name }}
   {{- with .Values.gateway.listeners }}
   listeners:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+    {{- include "pastebin.gatewayHttpsListener" . | nindent 4 }}
 {{- end }}
